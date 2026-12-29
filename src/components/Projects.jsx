@@ -1,57 +1,135 @@
 import React from 'react';
-import projects from '../ProjectData';
+import { usePortfolio } from '../context/usePortfolio';
+import Reveal from './Reveal';
+import ProjectThumbnail from './ProjectThumbnail';
 
 const Projects = () => {
+  const { data } = usePortfolio();
+  const { projects } = data;
+
   return (
-    <section id="projects" className="py-20 bg-slate-900 px-6">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-4xl font-bold text-white mb-4 text-center">My Projects</h2>
-        <p className="text-slate-400 text-center mb-16 max-w-xl mx-auto">
-          A collection of full-stack applications and experimental projects built with the modern web stack.
-        </p>
+    <section
+      id="projects"
+      className="py-24 bg-[#11071f] px-6 relative overflow-hidden"
+    >
+      <div className="max-w-5xl mx-auto relative z-10 space-y-24 md:space-y-32">
+        {projects.map((project, index) => {
+          const isReversed = index % 2 === 1;
+          const primaryLink = project.live || project.github;
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <div 
-              key={index} 
-              className="group bg-slate-800/50 border border-slate-700 rounded-3xl overflow-hidden hover:border-blue-500/50 transition-all duration-300 shadow-xl"
-            >
-              {/* Project Image Placeholder */}
-              <div className="h-48 bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center relative overflow-hidden">
-                <div className="text-4xl group-hover:scale-110 transition-transform duration-500 opacity-20 font-black text-white">
-                  {project.title}
+          return (
+            <Reveal key={index} delay={60}>
+              <article className="group relative grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-0">
+                {/* Ambient purple halo behind the thumbnail side */}
+                <div
+                  className={`cosmic-radial-glow pointer-events-none absolute top-1/2 -translate-y-1/2 w-[480px] h-[420px] rounded-full opacity-55 ${
+                    isReversed ? 'left-[-60px]' : 'right-[-60px]'
+                  }`}
+                />
+
+                {/* Text & Overlapping Glassmorphic Card */}
+                <div
+                  className={`relative z-20 lg:col-span-7 ${
+                    isReversed
+                      ? 'lg:order-2 lg:text-right lg:-ml-16'
+                      : 'lg:order-1 lg:-mr-16'
+                  }`}
+                >
+                  <p className="text-xs sm:text-sm font-semibold text-[#9857d3] tracking-wide mb-1">
+                    Featured Project
+                  </p>
+                  <h3 className="text-2xl sm:text-3xl font-semibold text-[#ccd6f6] mb-5 group-hover:text-white transition-colors">
+                    {project.title}
+                  </h3>
+
+                  {/* Overlapping glass card */}
+                  <div className="cosmic-project-glass rounded-[14px] p-6 sm:p-7 text-left">
+                    <p className="text-sm sm:text-[15px] text-[#ccd6f6]/90 leading-relaxed">
+                      {project.description}
+                    </p>
+                    {project.tech?.length > 0 && (
+                      <div
+                        className={`flex flex-wrap gap-2 mt-4 ${
+                          isReversed ? 'lg:justify-end' : ''
+                        }`}
+                      >
+                        {project.tech.map((tag, i) => (
+                          <span
+                            key={i}
+                            className="text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full bg-[#1a0b2e]/80 text-[#a362ff] border border-[#a362ff]/25"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Interactive Links */}
+                  <div
+                    className={`flex items-center gap-6 mt-5 ${
+                      isReversed ? 'lg:justify-end' : ''
+                    }`}
+                  >
+                    {project.github && (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#ccd6f6] hover:text-[#a362ff] transition-colors group/link"
+                      >
+                        <span>GitHub</span>
+                        <span className="transition-transform group-hover/link:translate-x-1">
+                          →
+                        </span>
+                      </a>
+                    )}
+                    {project.live && (
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#ccd6f6] hover:text-[#a362ff] transition-colors group/link"
+                      >
+                        <span>Live Demo</span>
+                        <span className="transition-transform group-hover/link:translate-x-1">
+                          ↗
+                        </span>
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              {/* Project Content */}
-              <div className="p-8">
-                <h3 className="text-xl font-bold text-white mb-3">{project.title}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed mb-6 h-20 overflow-hidden">
-                  {project.description}
-                </p>
-
-                
-                <div className="flex flex-wrap gap-2 mb-8">
-                  {project.tech.map((tag, i) => (
-                    <span key={i} className="text-[10px] uppercase tracking-widest font-bold px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full border border-blue-500/20">
-                      {tag}
-                    </span>
-                  ))}
+                {/* Project Thumbnail Frame */}
+                <div
+                  className={`relative z-10 lg:col-span-5 ${
+                    isReversed ? 'lg:order-1' : 'lg:order-2'
+                  }`}
+                >
+                  <div className="rounded-[15px] bg-[#2b0b3a] p-3 sm:p-4 border border-[#4f228d]/50 shadow-[0_20px_60px_rgba(0,0,0,0.45)] group-hover:border-[#a362ff]/60 group-hover:-translate-y-1 transition-all duration-300">
+                    <ProjectThumbnail
+                      project={project}
+                      index={index}
+                      className="h-56 sm:h-64 rounded-[10px] border-b-0"
+                    >
+                      {primaryLink && (
+                        <a
+                          href={primaryLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${project.title}`}
+                          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#1a0b2e]/85 border border-[#a362ff]/40 text-white flex items-center justify-center text-sm opacity-0 group-hover:opacity-100 hover:bg-[#4f228d] transition-all duration-300 backdrop-blur-sm"
+                        >
+                          ↗
+                        </a>
+                      )}
+                    </ProjectThumbnail>
+                  </div>
                 </div>
-
-                
-                <div className="flex items-center gap-6">
-                  <a href={project.github} className="text-white hover:text-blue-400 transition-colors font-semibold text-sm">
-                    GitHub →
-                  </a>
-                  <a href={project.live} className="text-white hover:text-blue-400 transition-colors font-semibold text-sm">
-                    Live Demo →
-                  </a>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+              </article>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );

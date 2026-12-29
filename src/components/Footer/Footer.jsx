@@ -1,26 +1,54 @@
 import React from 'react';
+import { usePortfolio } from '../../context/usePortfolio';
 
-const Footer = () => {
+const Footer = ({ onOpenAdmin }) => {
+  const { data } = usePortfolio();
+
   return (
-    <footer className="py-12 bg-[#080d17] border-t border-white/5 px-6">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+    <footer className="py-12 bg-[#1a0b2e] px-6 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-px bg-gradient-to-r from-transparent via-[#a362ff]/40 to-transparent" />
+
+      <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="text-center md:text-left">
-          <div className="text-lg font-black text-white mb-2 uppercase tracking-tighter">
-            Chetan
+          <div className="font-display text-lg text-white mb-1">
+            {data.profile.displayName || data.profile.name}
           </div>
-          <p className="text-slate-500 text-sm">
-            Building the future of the web, one component at a time.
-          </p>
+          <p className="text-white/50 text-xs">{data.footer.tagline}</p>
         </div>
 
-        <div className="flex gap-6">
-          <a href="https://github.com/Chetan-wq-code/" className="text-slate-400 hover:text-blue-500 transition-colors font-bold text-sm uppercase tracking-widest">GitHub</a>
-          <a href="https://www.linkedin.com/in/chetan-devalatkar-728213254/" className="text-slate-400 hover:text-blue-500 transition-colors font-bold text-sm uppercase tracking-widest">LinkedIn</a>
-          <a href="#" className="text-slate-400 hover:text-blue-500 transition-colors font-bold text-sm uppercase tracking-widest">Twitter</a>
+        <div className="flex flex-wrap justify-center gap-6">
+          {data.contact.socials.map((social, idx) => (
+            <a
+              key={idx}
+              href={social.url || '#'}
+              target={social.url && social.url !== '#' ? '_blank' : undefined}
+              rel={
+                social.url && social.url !== '#'
+                  ? 'noopener noreferrer'
+                  : undefined
+              }
+              className="group relative text-white/65 hover:text-[#a362ff] transition-colors font-medium text-xs uppercase tracking-widest py-1"
+            >
+              {social.label}
+              <span className="absolute left-0 bottom-0 h-px w-0 bg-[#a362ff] group-hover:w-full transition-all duration-300" />
+            </a>
+          ))}
         </div>
 
-        <div className="text-slate-600 text-xs">
-          © {new Date().getFullYear()} All Rights Reserved.
+        <div className="flex items-center gap-4 text-white/40 text-xs">
+          <span>© {new Date().getFullYear()} All Rights Reserved.</span>
+          <a
+            href="#/admin"
+            onClick={(e) => {
+              if (onOpenAdmin) {
+                e.preventDefault();
+                onOpenAdmin();
+              }
+            }}
+            className="text-white/60 hover:text-[#a362ff] transition-all font-semibold border border-[#4f228d]/70 hover:border-[#a362ff] hover:bg-[#4f228d]/25 px-2.5 py-1 rounded-lg"
+          >
+            Admin
+          </a>
         </div>
       </div>
     </footer>

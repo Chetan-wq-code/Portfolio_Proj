@@ -1,5 +1,11 @@
 import express from 'express'
 import dotenv from 'dotenv'
+import {
+  handleAdminLogin,
+  handleAdminLogout,
+  handleAdminSession,
+} from './api/_lib/adminAuth.js'
+import { handlePortfolio } from './api/_lib/portfolioHandler.js'
 
 dotenv.config()
 
@@ -14,7 +20,24 @@ if (!BREVO_API_KEY) {
   process.exit(1)
 }
 
-app.use(express.json())
+app.use(express.json({ limit: '6mb' }))
+
+app.post('/api/admin/login', handleAdminLogin)
+app.post('/api/admin/logout', handleAdminLogout)
+app.get('/api/admin/session', handleAdminSession)
+app.all('/api/portfolio', handlePortfolio)
+
+if (!process.env.MONGODB_URI) {
+  console.warn(
+    'Warning: MONGODB_URI is missing. Portfolio changes will stay in browser localStorage until configured in .env.',
+  )
+}
+
+if (!process.env.ADMIN_PASSWORD || !process.env.ADMIN_SESSION_SECRET) {
+  console.warn(
+    'Warning: ADMIN_PASSWORD or ADMIN_SESSION_SECRET is missing. Admin panel login will stay disabled until configured in .env.',
+  )
+}
 
 app.post('/api/contact', async (req, res) => {
   const { name, email, message } = req.body

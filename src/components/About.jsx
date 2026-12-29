@@ -1,62 +1,60 @@
 import React from 'react';
+import { usePortfolio } from '../context/usePortfolio';
+import Reveal from './Reveal';
 
 const About = () => {
+  const { data } = usePortfolio();
+  const { about } = data;
+
   return (
-    <section id="about" className="py-24 bg-slate-900 px-6 relative">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row gap-16 items-center">
-          
-          {/* Left Side: The Story */}
-          <div className="md:w-1/2">
-            <h2 className="text-4xl font-black text-white mb-8 flex items-center gap-4">
-              <span className="text-blue-500">01.</span> About Me
-            </h2>
-            <div className="space-y-6 text-slate-400 text-lg leading-relaxed">
-              <p>
-                Hello! I'm <span className="text-white font-semibold">Chetan</span>, 
-                a Computer Science student based in <span className="text-white">Belagavi</span>. 
-                My journey into development started with a curiosity for how things work on the web, 
-                which quickly evolved into a passion for the <span className="text-blue-400">MERN stack</span>.
-              </p>
-              <p>
-                Currently, I’m sharpening my skills as a <span className="text-emerald-400">ReactJS Development Intern at Kodbud</span>, 
-                where I build data-driven applications and focus on creating seamless user experiences.
-              </p>
-              <p>
-               When I'm not coding, you'll find me diving deep into <span className="text-white font-semibold">Data Structures and Algorithms (DSA)</span>, 
-                refining my <span className="text-white">UI/UX designs</span>, or exploring cloud scalability with <span className="text-white font-semibold">AWS</span>. 
-                I love the challenge of mastering both the underlying logic and the modern infrastructure that powers the web today.
-              </p>
-            </div>
+    <section
+      id="about"
+      className="py-24 bg-[#11071f] px-6 relative overflow-hidden"
+    >
+      {/* Signature center radial violet glow behind the 2x2 cards */}
+      <div className="cosmic-radial-glow animate-float-slow absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[520px] rounded-full pointer-events-none opacity-65" />
+
+      <div className="max-w-5xl mx-auto relative z-10">
+        {/* Heading + Story */}
+        <Reveal className="mb-14">
+          <h2 className="font-display text-3xl sm:text-4xl text-white mb-6">
+            {about.heading}
+          </h2>
+          <div className="space-y-4 font-display text-sm sm:text-base text-white/80 leading-relaxed max-w-3xl">
+            {about.paragraphs.map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
           </div>
+        </Reveal>
 
-          {/* Right Side:  Info Cards */}
-          <div className="md:w-1/2 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="p-6 rounded-3xl bg-slate-800/50 border border-slate-700 hover:border-blue-500/30 transition-colors">
-              <div className="text-3xl mb-4">🎓</div>
-              <h3 className="text-white font-bold mb-2">Education</h3>
-              <p className="text-slate-400 text-sm">Computer Science Engineering Student At Jain College Of Engineering, Belagavi</p>
-            </div>
+        {/* Figma 2x2 Deep-Purple Gradient Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {about.cards.map((card, idx) => (
+            <Reveal key={idx} delay={idx * 90} direction="up" className="h-full">
+              <div className="cosmic-exp-card group relative h-full rounded-[15px] p-7 flex items-start gap-6 hover:-translate-y-1.5 hover:shadow-[0_18px_45px_rgba(113,39,186,0.35)] transition-all duration-300 overflow-hidden">
+                {/* Soft icon badge with orbital ellipse underneath */}
+                <div className="relative shrink-0 w-20 h-20 flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full bg-[#693b93]/25 blur-lg group-hover:bg-[#a362ff]/35 transition-colors" />
+                  <div className="relative w-16 h-16 rounded-2xl bg-[#2c1250]/80 border border-[#693b93]/60 flex items-center justify-center text-3xl group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shadow-inner">
+                    {card.icon}
+                  </div>
+                </div>
 
-            <div className="p-6 rounded-3xl bg-slate-800/50 border border-slate-700 hover:border-emerald-500/30 transition-colors">
-              <div className="text-3xl mb-4">💻</div>
-              <h3 className="text-white font-bold mb-2">Current Role</h3>
-              <p className="text-slate-400 text-sm">ReactJS Intern @ Kodbud</p>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-slate-800/50 border border-slate-700 hover:border-purple-500/30 transition-colors">
-              <div className="text-3xl mb-4">🎨</div>
-              <h3 className="text-white font-bold mb-2">Interests</h3>
-              <p className="text-slate-400 text-sm">DSA & UI/UX</p>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-slate-800/50 border border-slate-700 hover:border-orange-500/30 transition-colors">
-              <div className="text-3xl mb-4">🇯🇵</div>
-              <h3 className="text-white font-bold mb-2">Languages</h3>
-              <p className="text-slate-400 text-sm">English, Hindi, Kannada, & Marathi</p>
-            </div>
-          </div>
-
+                {/* Card Copy */}
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-xl font-semibold text-white mb-2 leading-snug">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/75 leading-relaxed mb-4">
+                    {card.description}
+                  </p>
+                  <span className="inline-flex items-center px-4 py-1.5 rounded-[10px] bg-[#2c1250] border border-[#693b93] text-[10px] font-medium uppercase tracking-widest text-white/90 group-hover:bg-[#4f228d] group-hover:border-[#a362ff]/60 transition-colors">
+                    {about.sectionLabel || 'INFO'}
+                  </span>
+                </div>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
