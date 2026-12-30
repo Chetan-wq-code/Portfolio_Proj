@@ -49,7 +49,7 @@ const About = () => {
                     {card.description}
                   </p>
                   <span className="inline-flex items-center px-4 py-1.5 rounded-[10px] bg-[#2c1250] border border-[#693b93] text-[10px] font-medium uppercase tracking-widest text-white/90 group-hover:bg-[#4f228d] group-hover:border-[#a362ff]/60 transition-colors">
-                    {about.sectionLabel || 'INFO'}
+                    {String(idx + 1).padStart(2, '0')}
                   </span>
                 </div>
               </div>
