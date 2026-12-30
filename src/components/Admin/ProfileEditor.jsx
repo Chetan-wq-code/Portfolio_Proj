@@ -41,6 +41,7 @@ const ProfileEditor = ({ value, onChange }) => {
       <AdminCard
         title="Brand & Identity"
         description="Controls the navbar logo, hero heading, and footer name."
+        collapsible
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <Field label="Navbar Brand Text">
@@ -94,6 +95,7 @@ const ProfileEditor = ({ value, onChange }) => {
       <AdminCard
         title="Profile Photo"
         description="Use a URL, a file in /public, or upload an image (under 1.5 MB)."
+        collapsible
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
           <img

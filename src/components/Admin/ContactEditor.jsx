@@ -22,6 +22,7 @@ const ContactEditor = ({ contact, footer, onChangeContact, onChangeFooter }) => 
       <AdminCard
         title="Contact Section"
         description="Updates the Contact section and email/location details."
+        collapsible
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <Field label="Section Heading">
@@ -58,7 +59,8 @@ const ContactEditor = ({ contact, footer, onChangeContact, onChangeFooter }) => 
 
       <AdminCard
         title="Social Links"
-        description="Shown in the Contact section and Footer."
+        description={`${contact.socials.length} link${contact.socials.length === 1 ? '' : 's'} shown in Contact and Footer.`}
+        collapsible
         action={
           <AddButton
             onClick={() =>
@@ -126,7 +128,7 @@ const ContactEditor = ({ contact, footer, onChangeContact, onChangeFooter }) => 
         </div>
       </AdminCard>
 
-      <AdminCard title="Footer">
+      <AdminCard title="Footer" collapsible>
         <Field label="Footer Tagline">
           <TextInput
             value={footer.tagline}

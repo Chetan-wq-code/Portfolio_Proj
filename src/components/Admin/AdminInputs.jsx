@@ -1,21 +1,132 @@
 import React, { useState } from 'react';
 
-export const AdminCard = ({ title, description, action, children }) => (
-  <div className="bg-slate-800/40 border border-white/10 rounded-3xl p-6 md:p-8 space-y-6">
-    {(title || description || action) && (
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/5 pb-4">
-        <div>
-          {title && <h3 className="text-lg font-bold text-white">{title}</h3>}
-          {description && (
-            <p className="text-sm text-slate-400 mt-1">{description}</p>
-          )}
-        </div>
-        {action}
-      </div>
-    )}
-    {children}
-  </div>
+export const ChevronIcon = ({ isOpen = false, className = '' }) => (
+  <svg
+    viewBox="0 0 20 20"
+    fill="none"
+    aria-hidden="true"
+    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+      isOpen ? 'rotate-180' : 'rotate-0'
+    } ${className}`}
+  >
+    <path
+      d="M5 7.5L10 12.5L15 7.5"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
 );
+
+export const DragHandle = ({
+  title = 'Drag to reorder',
+  className = '',
+  ...props
+}) => (
+  <span
+    role="button"
+    tabIndex={0}
+    title={title}
+    aria-label={title}
+    draggable
+    {...props}
+    className={`w-7 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-200 hover:bg-slate-700/60 cursor-grab active:cursor-grabbing select-none shrink-0 transition-colors ${className}`}
+  >
+    <svg
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+      className="w-4 h-4 pointer-events-none"
+    >
+      <circle cx="5.5" cy="3.5" r="1.3" />
+      <circle cx="10.5" cy="3.5" r="1.3" />
+      <circle cx="5.5" cy="8" r="1.3" />
+      <circle cx="10.5" cy="8" r="1.3" />
+      <circle cx="5.5" cy="12.5" r="1.3" />
+      <circle cx="10.5" cy="12.5" r="1.3" />
+    </svg>
+  </span>
+);
+
+export const AdminCard = ({
+  title,
+  description,
+  leading,
+  action,
+  children,
+  collapsible = false,
+  defaultOpen = true,
+  isOpen: controlledOpen,
+  onToggle,
+  className = '',
+}) => {
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const isControlled = typeof controlledOpen === 'boolean';
+  const open = collapsible ? (isControlled ? controlledOpen : internalOpen) : true;
+
+  const handleToggle = () => {
+    if (!collapsible) return;
+    if (onToggle) {
+      onToggle(!open);
+    } else {
+      setInternalOpen((prev) => !prev);
+    }
+  };
+
+  return (
+    <div
+      className={`bg-slate-800/40 border border-white/10 rounded-3xl p-6 md:p-8 transition-all ${className}`}
+    >
+      {(title || description || action || leading) && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-4 ${
+            open ? 'border-b border-white/5 pb-4 mb-6' : ''
+          }`}
+        >
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+            {leading && <div className="shrink-0">{leading}</div>}
+            {collapsible ? (
+              <button
+                type="button"
+                onClick={handleToggle}
+                aria-expanded={open}
+                className="flex items-center gap-3 text-left flex-1 min-w-0 group cursor-pointer"
+              >
+                <span className="w-8 h-8 rounded-xl bg-slate-900/80 border border-white/10 flex items-center justify-center text-slate-300 group-hover:text-white group-hover:border-blue-500/40 transition-colors shrink-0">
+                  <ChevronIcon isOpen={open} />
+                </span>
+                <div className="min-w-0">
+                  {title && (
+                    <h3 className="text-lg font-bold text-white truncate">
+                      {title}
+                    </h3>
+                  )}
+                  {description && (
+                    <p className="text-sm text-slate-400 mt-0.5 truncate">
+                      {description}
+                    </p>
+                  )}
+                </div>
+              </button>
+            ) : (
+              <div className="min-w-0">
+                {title && (
+                  <h3 className="text-lg font-bold text-white">{title}</h3>
+                )}
+                {description && (
+                  <p className="text-sm text-slate-400 mt-1">{description}</p>
+                )}
+              </div>
+            )}
+          </div>
+          {action && <div className="shrink-0">{action}</div>}
+        </div>
+      )}
+      {open && <div className="space-y-6">{children}</div>}
+    </div>
+  );
+};
 
 export const Field = ({ label, hint, children }) => (
   <div className="space-y-2">

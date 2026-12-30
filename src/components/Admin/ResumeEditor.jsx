@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { AdminCard, DangerButton, Field, TextInput } from './AdminInputs';
+import {
+  AdminCard,
+  ChevronIcon,
+  DangerButton,
+  Field,
+  TextInput,
+} from './AdminInputs';
 import { createPdfBlobUrl } from '../../utils/pdfUtils';
 
 const MAX_PDF_BYTES = 2.5 * 1024 * 1024;
@@ -87,6 +93,7 @@ const ResumeEditor = ({ value, onChange }) => {
       <AdminCard
         title="Resume PDF"
         description="Upload a PDF (max 2.5 MB) to display and allow downloads in your Resume section."
+        collapsible
       >
         <div className="p-6 rounded-2xl border-2 border-dashed border-slate-700 bg-slate-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -128,9 +135,11 @@ const ResumeEditor = ({ value, onChange }) => {
                   <button
                     type="button"
                     onClick={() => setShowPreview((prev) => !prev)}
-                    className="px-4 py-2.5 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                    aria-expanded={showPreview}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
                   >
-                    {showPreview ? 'Hide Preview' : 'Preview PDF'}
+                    <span>{showPreview ? 'Hide Preview' : 'Preview PDF'}</span>
+                    <ChevronIcon isOpen={showPreview} className="w-3.5 h-3.5" />
                   </button>
                 )}
                 <DangerButton

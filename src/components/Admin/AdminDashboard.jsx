@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePortfolio } from '../../context/usePortfolio';
-import { AdminCard } from './AdminInputs';
+import { AdminCard, ChevronIcon } from './AdminInputs';
 import ProfileEditor from './ProfileEditor';
 import AboutEditor from './AboutEditor';
 import SkillsEditor from './SkillsEditor';
@@ -243,8 +243,25 @@ const AdminDashboard = ({ onBack, onLogout, username = 'admin' }) => {
           </button>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+        {/* Mobile Section Dropdown */}
+        <div className="lg:hidden relative">
+          <select
+            aria-label="Select admin section"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value)}
+            className="w-full appearance-none pl-4 pr-10 py-3 rounded-xl bg-slate-800 border border-white/10 text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+          >
+            {TABS.map((tab) => (
+              <option key={tab.id} value={tab.id}>
+                {tab.icon} {tab.label}
+              </option>
+            ))}
+          </select>
+          <ChevronIcon className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-300" />
+        </div>
+
+        {/* Desktop Navigation */}
+        <nav className="hidden lg:flex lg:flex-col gap-1.5">
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (

@@ -29,6 +29,7 @@ const AboutEditor = ({ value, onChange }) => {
       <AdminCard
         title="About Section Heading"
         description="Customize the section label and title."
+        collapsible
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
           <Field label="Label">
@@ -52,7 +53,8 @@ const AboutEditor = ({ value, onChange }) => {
 
       <AdminCard
         title="Story Paragraphs"
-        description="Edit, add, or remove paragraphs shown in the About section."
+        description={`${value.paragraphs.length} paragraph${value.paragraphs.length === 1 ? '' : 's'} shown in the About section.`}
+        collapsible
         action={
           <AddButton
             onClick={() => update('paragraphs', [...value.paragraphs, ''])}
@@ -92,7 +94,8 @@ const AboutEditor = ({ value, onChange }) => {
 
       <AdminCard
         title="Highlight Cards"
-        description="Quick info cards shown beside your About story."
+        description={`${value.cards.length} card${value.cards.length === 1 ? '' : 's'} shown beside your About story.`}
+        collapsible
         action={
           <AddButton
             onClick={() =>
