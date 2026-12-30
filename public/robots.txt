@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://chetan-devalatkar-portfolio.vercel.app/sitemap.xml
