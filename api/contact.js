@@ -24,9 +24,9 @@ export default async function handler(req, res) {
       htmlContent: `<p><strong>From:</strong> ${name} (${trimmedEmail})</p><p><strong>Message:</strong></p><p>${message.replace(/\n/g, '<br>')}</p>`,
     };
 
-    // Add replyTo only if email is valid
+    // Add replyTo only if email is valid (Brevo v3 requires an object)
     if (trimmedEmail && emailRegex.test(trimmedEmail)) {
-      emailPayload.replyTo = trimmedEmail;
+      emailPayload.replyTo = { email: trimmedEmail, name };
     }
 
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
