@@ -22,6 +22,10 @@ const AdminDashboard = ({ onBack, onLogout, username = 'admin' }) => {
   const {
     data,
     hasCustomChanges,
+    storageMode,
+    isLoadingRemote,
+    lastUpdated,
+    remoteError,
     saveData,
     resetToDefault,
     exportJson,
@@ -32,13 +36,27 @@ const AdminDashboard = ({ onBack, onLogout, username = 'admin' }) => {
   const [draft, setDraft] = useState(() =>
     JSON.parse(JSON.stringify(data)),
   );
+  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const fileInputRef = useRef(null);
+  const syncedDataRef = useRef(data);
 
   const isDirty = useMemo(
     () => JSON.stringify(draft) !== JSON.stringify(data),
     [draft, data],
   );
+
+  // Sync draft when remote MongoDB data finishes loading (unless user already edited)
+  useEffect(() => {
+    if (syncedDataRef.current === data) return;
+    const prevSerialized = JSON.stringify(syncedDataRef.current);
+    syncedDataRef.current = data;
+    setDraft((currentDraft) =>
+      JSON.stringify(currentDraft) === prevSerialized
+        ? JSON.parse(JSON.stringify(data))
+        : currentDraft,
+    );
+  }, [data]);
 
   const showToast = useCallback((type, message) => {
     setToast({ type, message });
@@ -50,14 +68,24 @@ const AdminDashboard = ({ onBack, onLogout, username = 'admin' }) => {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const handleSave = useCallback(() => {
-    const result = saveData(draft);
+  const handleSave = useCallback(async () => {
+    if (saving) return;
+    setSaving(true);
+    const result = await saveData(draft);
+    setSaving(false);
+
     if (result.ok) {
-      showToast('success', 'Changes saved to browser storage.');
+      syncedDataRef.current = result.data || draft;
+      showToast(
+        'success',
+        result.target === 'mongodb'
+          ? 'Changes saved to MongoDB.'
+          : 'API unavailable — saved locally in this browser.',
+      );
     } else {
       showToast('error', result.error || 'Failed to save changes.');
     }
-  }, [draft, saveData, showToast]);
+  }, [draft, saveData, saving, showToast]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -75,24 +103,46 @@ const AdminDashboard = ({ onBack, onLogout, username = 'admin' }) => {
     showToast('info', 'Reverted unsaved changes.');
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     const confirmed = window.confirm(
-      'Reset all portfolio content back to the built-in defaults? This clears saved browser edits.',
+      storageMode === 'mongodb'
+        ? 'Reset all portfolio content back to the built-in defaults? This deletes the saved document in MongoDB and clears local cache.'
+        : 'Reset all portfolio content back to the built-in defaults? This clears saved browser edits.',
     );
     if (!confirmed) return;
-    const defaults = resetToDefault();
-    setDraft(JSON.parse(JSON.stringify(defaults)));
-    showToast('success', 'Portfolio reset to default content.');
+    setSaving(true);
+    const result = await resetToDefault();
+    setSaving(false);
+    if (!result.ok) {
+      showToast('error', result.error || 'Failed to reset portfolio data.');
+      return;
+    }
+    syncedDataRef.current = result.data;
+    setDraft(JSON.parse(JSON.stringify(result.data)));
+    showToast(
+      'success',
+      result.target === 'mongodb'
+        ? 'Portfolio reset to default content in MongoDB.'
+        : 'Portfolio reset to default content.',
+    );
   };
 
   const handleImport = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    setSaving(true);
     const result = await importJson(file);
+    setSaving(false);
     if (result.ok) {
+      syncedDataRef.current = result.data;
       setDraft(JSON.parse(JSON.stringify(result.data)));
-      showToast('success', `Imported ${file.name} and applied changes.`);
+      showToast(
+        'success',
+        result.target === 'mongodb'
+          ? `Imported ${file.name} and saved to MongoDB.`
+          : `Imported ${file.name} locally in this browser.`,
+      );
     } else {
       showToast('error', result.error || 'Could not import JSON file.');
     }
@@ -268,14 +318,25 @@ const AdminDashboard = ({ onBack, onLogout, username = 'admin' }) => {
                 {currentTabMeta.label}
               </h1>
               <div className="flex items-center gap-2 mt-0.5">
-                {isDirty ? (
+                {isLoadingRemote ? (
+                  <span className="text-[11px] font-bold text-blue-400">
+                    Syncing with MongoDB...
+                  </span>
+                ) : isDirty ? (
                   <span className="text-[11px] font-bold text-amber-400 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                     Unsaved changes
                   </span>
-                ) : hasCustomChanges ? (
+                ) : storageMode === 'mongodb' ? (
                   <span className="text-[11px] font-bold text-emerald-400">
-                    Saved in this browser
+                    Connected to MongoDB
+                    {lastUpdated
+                      ? ` · Updated ${new Date(lastUpdated).toLocaleString()}`
+                      : ''}
+                  </span>
+                ) : hasCustomChanges ? (
+                  <span className="text-[11px] font-bold text-amber-300">
+                    Local browser storage (API offline)
                   </span>
                 ) : (
                   <span className="text-[11px] font-bold text-slate-500">
@@ -299,10 +360,10 @@ const AdminDashboard = ({ onBack, onLogout, username = 'admin' }) => {
             <button
               type="button"
               onClick={handleSave}
-              disabled={!isDirty}
+              disabled={!isDirty || saving}
               className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold shadow-lg shadow-emerald-900/20 transition-all cursor-pointer"
             >
-              Save Changes
+              {saving ? 'Saving...' : 'Save Changes'}
             </button>
             {onLogout && (
               <button
@@ -393,13 +454,34 @@ const AdminDashboard = ({ onBack, onLogout, username = 'admin' }) => {
               {/* Storage & Deployment Note */}
               <AdminCard
                 title="How Saving Works"
-                description="Client-side persistence via browser localStorage with JSON backup."
+                description={
+                  storageMode === 'mongodb'
+                    ? 'Synced with MongoDB Atlas for live persistence across devices.'
+                    : 'Currently using browser localStorage fallback (MongoDB API unreachable).'
+                }
               >
+                {remoteError && (
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                    {remoteError}
+                  </div>
+                )}
                 <p className="text-sm text-slate-300 leading-relaxed">
-                  Edits you save here are stored in this browser&apos;s{' '}
-                  <code className="text-blue-300">localStorage</code> and apply immediately to your live preview — no server or database required. To back up your edits or move them to another device or deployed site, use{' '}
-                  <span className="text-white font-semibold">Export JSON Backup</span> and{' '}
-                  <span className="text-white font-semibold">Import JSON Backup</span>. Press{' '}
+                  {storageMode === 'mongodb' ? (
+                    <>
+                      Changes saved here are stored directly in your{' '}
+                      <code className="text-emerald-300">MongoDB Atlas</code>{' '}
+                      database and immediately served to every visitor on your portfolio. A copy is also cached in browser{' '}
+                      <code className="text-blue-300">localStorage</code> for fast loading.
+                    </>
+                  ) : (
+                    <>
+                      Could not reach <code className="text-blue-300">/api/portfolio</code>, so edits are temporarily saved in browser{' '}
+                      <code className="text-blue-300">localStorage</code>. Start{' '}
+                      <code className="text-slate-200">node server.js</code> locally (or deploy to Vercel with{' '}
+                      <code className="text-slate-200">MONGODB_URI</code> set) to sync with MongoDB.
+                    </>
+                  )}{' '}
+                  Press{' '}
                   <kbd className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-xs text-slate-200">
                     Ctrl+S
                   </kbd>{' '}

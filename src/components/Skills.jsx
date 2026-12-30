@@ -1,30 +1,34 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { usePortfolio } from '../context/usePortfolio';
+import { getSkillIconUrl } from '../utils/skillIcons';
 import Reveal from './Reveal';
 
-const getSkillBadge = (name = '') => {
-  const lower = name.toLowerCase();
-  if (lower.includes('react')) return { code: 'Re', color: '#61dafb' };
-  if (lower.includes('tailwind')) return { code: 'Tw', color: '#38bdf8' };
-  if (lower.includes('javascript') || lower === 'js')
-    return { code: 'JS', color: '#f7df1e' };
-  if (lower.includes('typescript') || lower === 'ts')
-    return { code: 'TS', color: '#3178c6' };
-  if (lower.includes('node')) return { code: 'No', color: '#68a063' };
-  if (lower.includes('mongo')) return { code: 'DB', color: '#47a248' };
-  if (lower.includes('express')) return { code: 'Ex', color: '#e2e8f0' };
-  if (lower.includes('python')) return { code: 'Py', color: '#ffd43b' };
-  if (lower.includes('ui/ux') || lower.includes('figma'))
-    return { code: 'Ux', color: '#a362ff' };
-  if (lower.includes('aws') || lower.includes('cloud'))
-    return { code: 'AW', color: '#ff9900' };
-  if (lower.includes('next')) return { code: 'Nx', color: '#f8fafc' };
-  if (lower.includes('html')) return { code: 'H5', color: '#e34f26' };
-  if (lower.includes('css')) return { code: 'C3', color: '#2965f1' };
-  return {
-    code: name.trim().slice(0, 2).toUpperCase() || '?',
-    color: '#a362ff',
-  };
+const SkillLogo = ({ name, className = 'w-full h-full', fallbackClassName = 'text-xs sm:text-sm' }) => {
+  const iconUrl = getSkillIconUrl(name, 'dark');
+  const [failedUrl, setFailedUrl] = useState('');
+
+  const showImage = Boolean(iconUrl && failedUrl !== iconUrl);
+  const fallbackCode = (name || '?').trim().slice(0, 2).toUpperCase();
+
+  if (showImage) {
+    return (
+      <img
+        src={iconUrl}
+        alt={`${name} logo`}
+        loading="lazy"
+        onError={() => setFailedUrl(iconUrl)}
+        className={`${className} object-contain`}
+      />
+    );
+  }
+
+  return (
+    <span
+      className={`${fallbackClassName} font-black tracking-tight text-[#a362ff]`}
+    >
+      {fallbackCode}
+    </span>
+  );
 };
 
 const Skills = () => {
@@ -39,27 +43,22 @@ const Skills = () => {
 
   const brandInitial = (data.profile.brandName || 'C').slice(0, 1).toUpperCase();
 
-  const renderSkillNode = (skill, idx) => {
-    const badge = getSkillBadge(skill.name);
-    return (
-      <div
-        key={`${skill.name}-${idx}`}
-        className="group relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#251c31] border border-[#693b93]/50 flex items-center justify-center shadow-[0_0_20px_rgba(113,39,186,0.2)] hover:border-[#a362ff] hover:scale-110 hover:shadow-[0_0_28px_rgba(163,98,255,0.55)] transition-all duration-300 cursor-default"
-      >
-        <span
-          className="text-xs sm:text-sm font-black tracking-tight"
-          style={{ color: badge.color }}
-        >
-          {badge.code}
-        </span>
+  const renderSkillNode = (skill, idx) => (
+    <div
+      key={`${skill.name}-${idx}`}
+      className="group relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#251c31] border border-[#693b93]/50 flex items-center justify-center p-1 shadow-[0_0_20px_rgba(113,39,186,0.22)] hover:border-[#a362ff] hover:scale-110 hover:-translate-y-1 hover:shadow-[0_0_28px_rgba(163,98,255,0.55)] transition-all duration-300 cursor-default"
+    >
+      <SkillLogo
+        name={skill.name}
+        className="w-full h-full rounded-xl"
+      />
 
-        {/* Tooltip */}
-        <span className="pointer-events-none opacity-0 group-hover:opacity-100 -translate-y-1 group-hover:translate-y-0 transition-all duration-200 absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#1a0b2e] border border-[#a362ff]/40 text-[11px] font-medium text-white shadow-xl z-20">
-          {skill.name}
-        </span>
-      </div>
-    );
-  };
+      {/* Tooltip */}
+      <span className="pointer-events-none opacity-0 group-hover:opacity-100 -translate-y-1 group-hover:translate-y-0 transition-all duration-200 absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#1a0b2e] border border-[#a362ff]/40 text-[11px] font-medium text-white shadow-xl z-20">
+        {skill.name}
+      </span>
+    </div>
+  );
 
   return (
     <section
@@ -80,7 +79,7 @@ const Skills = () => {
 
         {/* Signature Orbital Skills Diagram (Figma node 16:226) */}
         <Reveal delay={100} className="relative flex flex-col items-center mb-16">
-          {/* Two staggered circular tech icon rows */}
+          {/* Two staggered official skillicons.dev logo rows */}
           <div className="relative z-10 flex flex-col items-center gap-4">
             <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
               {topRow.map(renderSkillNode)}
@@ -218,7 +217,7 @@ const Skills = () => {
           </div>
         </Reveal>
 
-        {/* Clean Skill Category Chips (no progress bars) */}
+        {/* Clean Skill Category Chips with skillicons.dev logos */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {skillCategories.map((category, idx) => (
             <Reveal key={idx} delay={idx * 90} className="h-full">
@@ -231,9 +230,16 @@ const Skills = () => {
                   {category.skills.map((skill, sIdx) => (
                     <span
                       key={sIdx}
-                      className="px-3.5 py-1.5 rounded-full bg-[#1a0b2e]/90 border border-[#693b93]/50 text-xs sm:text-sm font-medium text-white/90 hover:border-[#a362ff] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full bg-[#1a0b2e]/90 border border-[#693b93]/50 text-xs sm:text-sm font-medium text-white/90 hover:border-[#a362ff] hover:text-white transition-colors"
                     >
-                      {skill.name}
+                      <span className="w-5 h-5 shrink-0 flex items-center justify-center rounded-md overflow-hidden">
+                        <SkillLogo
+                          name={skill.name}
+                          className="w-5 h-5 rounded-md"
+                          fallbackClassName="text-[10px]"
+                        />
+                      </span>
+                      <span>{skill.name}</span>
                     </span>
                   ))}
                 </div>
